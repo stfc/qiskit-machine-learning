@@ -1,1 +1,2 @@
-
+# The unit-test and aggregation jobs exchange coverage data.
+coverage>=7.17.5,<7.18
