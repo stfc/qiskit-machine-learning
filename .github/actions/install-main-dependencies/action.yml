@@ -1,6 +1,6 @@
 # This code is part of a Qiskit project.
 #
-# (C) Copyright IBM 2021, 2023.
+# (C) Copyright IBM 2021, 2026.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -75,9 +75,4 @@ runs:
           echo 'Install Qiskit from Stable'
           pip install -U qiskit
         fi
-      shell: bash
-    - name: Install stable Aer
-      run: |
-        echo 'Install stable Aer'
-        pip install -U qiskit-aer
       shell: bash

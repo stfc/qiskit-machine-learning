@@ -1,6 +1,6 @@
 # This code is part of a Qiskit project.
 #
-# (C) Copyright IBM 2021, 2025.
+# (C) Copyright IBM 2021, 2026.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -55,6 +55,7 @@ jobs:
             setup.py
             requirements.txt
             requirements-dev.txt
+            constraints.txt
       - uses: ./.github/actions/install-main-dependencies
         with:
           os: ${{ matrix.os }}
@@ -133,6 +134,7 @@ jobs:
             setup.py
             requirements.txt
             requirements-dev.txt
+            constraints.txt
       - uses: ./.github/actions/install-main-dependencies
         with:
           os: ${{ matrix.os }}
@@ -197,6 +199,7 @@ jobs:
             setup.py
             requirements.txt
             requirements-dev.txt
+            constraints.txt
       - uses: ./.github/actions/install-main-dependencies
         with:
           os: ${{ matrix.os }}
@@ -301,7 +304,7 @@ jobs:
           path: /tmp/w314
 
       - name: Install Dependencies
-        run: pip install -U "coverage[toml]" coveralls diff-cover
+        run: pip install -U -c constraints.txt "coverage[toml]" coveralls diff-cover
         shell: bash
 
       - name: Combined Deprecation Messages
