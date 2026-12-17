@@ -79,7 +79,7 @@ jobs:
           python tools/check_copyright.py -check
         if: ${{ !cancelled() }}
         shell: bash
-      - run: make spell
+      - run: make spell SPHINXOPTS="-E -a -j 1"
         if: ${{ !cancelled() }}
         shell: bash
       - name: Style Check
@@ -91,7 +91,7 @@ jobs:
       - name: Run make html
         run: |
           make clean_sphinx
-          make html
+          make html SPHINXOPTS="-E -a -j 1"
           cd docs/_build/html
           mkdir artifacts
           tar -zcvf artifacts/documentation.tar.gz --exclude=./artifacts .
@@ -103,7 +103,7 @@ jobs:
           name: documentation
           path: docs/_build/html/artifacts/documentation.tar.gz
         if: ${{ !cancelled() }}
-      - run: make doctest
+      - run: make doctest SPHINXOPTS="-E -a -j 1"
         if: ${{ !cancelled() }}
         shell: bash
   MachineLearning:
@@ -215,7 +215,7 @@ jobs:
           QISKIT_DOCS_BUILD_TUTORIALS: 'always'
         run: |
           echo "earliest_version: 0.1.0" >> releasenotes/config.yaml
-          make html
+          make html SPHINXOPTS="-E -a -j 1"
           cd docs/_build/html
           mkdir artifacts
           tar -zcvf artifacts/tutorials.tar.gz --exclude=./artifacts .
@@ -244,7 +244,7 @@ jobs:
           echo "earliest_version: 0.1.0" >> releasenotes/config.yaml
           # ignore unreleased/untagged notes
           tools/ignore_untagged_notes.sh
-          make html
+          make html SPHINXOPTS="-E -a -j 1"
           cd docs/_build/html
           mkdir artifacts
           tar -zcvf artifacts/tutorials.tar.gz --exclude=./artifacts .

@@ -46,7 +46,7 @@ jobs:
         run: |
           echo "earliest_version: 0.1.0" >> releasenotes/config.yaml
           tools/ignore_untagged_notes.sh
-          make html
+          make html SPHINXOPTS="-E -a -j 1"
         shell: bash
       - name: Bypass Jekyll Processing # Necessary for setting the correct css path
         run: touch docs/_build/html/.nojekyll
