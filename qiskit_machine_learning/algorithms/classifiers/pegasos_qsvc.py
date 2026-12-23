@@ -264,13 +264,13 @@ class PegasosQSVC(ClassifierMixin, SerializableModelMixin):
         Returns:
             np.ndarray: An array of shape ``(n_samples, 2)``, representing the predicted class
                 probabilities (in the range :math:`[0, 1]`) for each sample in ``X``.
+                Columns follow the sorted order of the class labels.
         """
         values = self.decision_function(X)
 
         probabilities = 1 / (1 + np.exp(-values))  # Sigmoid activation function
-        probabilities = np.dstack((1 - probabilities, probabilities))[0]
-
-        return probabilities
+        # fit assigns the positive decision score to the first sorted class.
+        return np.column_stack((probabilities, 1 - probabilities))
 
     def decision_function(self, X: np.ndarray) -> np.ndarray:
         """

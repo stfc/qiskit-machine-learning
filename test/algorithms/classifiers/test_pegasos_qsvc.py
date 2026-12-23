@@ -28,7 +28,7 @@ from qiskit.circuit.library import z_feature_map
 
 from qiskit_machine_learning.utils import algorithm_globals
 from qiskit_machine_learning.algorithms import PegasosQSVC, SerializableModelMixin
-from qiskit_machine_learning.kernels import FidelityQuantumKernel
+from qiskit_machine_learning.kernels import FidelityQuantumKernel, FidelityStatevectorKernel
 from qiskit_machine_learning import QiskitMachineLearningError
 
 
@@ -93,15 +93,31 @@ class TestPegasosQSVC(QiskitMachineLearningTestCase):
         probas = classifier.predict_proba(self.sample_test)
         expected_probas = np.array(
             [
-                [0.67722117, 0.32277883],
-                [0.35775209, 0.64224791],
-                [0.36540916, 0.63459084],
-                [0.64419096, 0.35580904],
-                [0.35864466, 0.64135534],
+                [0.32277883, 0.67722117],
+                [0.64224791, 0.35775209],
+                [0.63459084, 0.36540916],
+                [0.35580904, 0.64419096],
+                [0.64135534, 0.35864466],
             ]
         )
         self.assertEqual(probas.shape, (self.label_test.shape[0], 2))
         np.testing.assert_array_almost_equal(probas, expected_probas, decimal=5)
+
+    def test_predict_proba_matches_predict(self):
+        """The most probable class must match predict for separated classes (issue #1103)."""
+        algorithm_globals.random_seed = 42
+        rng = np.random.default_rng(42)
+        labels = np.arange(40) % 2
+        centers = np.where(labels == 1, 0.8, 0.2)[:, None]
+        samples = centers + rng.normal(scale=0.08, size=(len(labels), self.q))
+
+        kernel = FidelityStatevectorKernel(feature_map=self.feature_map)
+        classifier = PegasosQSVC(quantum_kernel=kernel, C=1000, num_steps=300)
+        classifier.fit(samples, labels)
+
+        probabilities = classifier.predict_proba(samples)
+        most_probable = np.unique(labels)[probabilities.argmax(axis=1)]
+        np.testing.assert_array_equal(most_probable, classifier.predict(samples))
 
     def test_decision_function(self):
         """Test PegasosQSVC."""
