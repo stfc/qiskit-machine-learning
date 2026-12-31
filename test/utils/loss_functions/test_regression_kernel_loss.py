@@ -22,7 +22,10 @@ from scipy.optimize import minimize
 
 from qiskit.circuit.library import zz_feature_map
 from qiskit_machine_learning.utils import algorithm_globals
-from qiskit_machine_learning.kernels import TrainableFidelityQuantumKernel
+from qiskit_machine_learning.kernels import (
+    TrainableFidelityQuantumKernel,
+    TrainableFidelityStatevectorKernel,
+)
 from qiskit_machine_learning.kernels.algorithms import QuantumKernelTrainer
 from qiskit_machine_learning.utils.loss_functions import SVRLoss, MSRLoss, MARLoss, HuberLoss
 from qiskit_machine_learning.algorithms.regressors import QSVR
@@ -54,6 +57,27 @@ class TestRegressionKernelLoss(QiskitMachineLearningTestCase):
 
         self.sample_test = np.asarray([[2.199114860, 5.15221195], [0.50265482, 0.06283185]])
         self.label_test = np.sum(self.sample_test, axis=1)
+
+    @data(SVRLoss, MSRLoss, MARLoss, HuberLoss)
+    def test_column_targets(self, loss_type):
+        """A single target column must give the same scalar loss as a vector."""
+        kernel = TrainableFidelityStatevectorKernel(
+            feature_map=self.feature_map, training_parameters=self.training_parameters
+        )
+        parameters = np.zeros(len(self.training_parameters))
+        loss = loss_type()
+        expected = loss.evaluate(parameters, kernel, self.sample_train, self.label_train)
+        actual = loss.evaluate(parameters, kernel, self.sample_train, self.label_train[:, None])
+        self.assertTrue(np.isscalar(actual))
+        self.assertAlmostEqual(actual, expected)
+
+        with self.assertRaises(ValueError):
+            loss.evaluate(
+                parameters,
+                kernel,
+                self.sample_train,
+                np.column_stack((self.label_train, self.label_train)),
+            )
 
     @data(SVRLoss, MSRLoss, MARLoss, HuberLoss)
     def test_regression_loss_fit(self, loss_type):

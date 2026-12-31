@@ -1,0 +1,10 @@
+---
+fixes:
+  - |
+    Fixed scikit-learn scoring for ``PegasosQSVC`` and ``PegasosQKA``. Fitted
+    classifiers expose the sorted labels in ``classes_``, and positive
+    decision scores favor ``classes_[1]``.
+
+    The sign of ``decision_function`` is reversed for both classifiers.
+    Negate the returned scores to recover the previous convention.
+    Predicted labels, including ties, and probability columns are unchanged.

@@ -1,0 +1,5 @@
+---
+upgrade:
+  - |
+    Qiskit Machine Learning now requires Python 3.11 or later. If you use
+    Python 3.10, upgrade Python before installing version 0.10.0.

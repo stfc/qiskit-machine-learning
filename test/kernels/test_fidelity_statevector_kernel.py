@@ -19,6 +19,7 @@ import itertools
 import pickle
 import sys
 import unittest
+from unittest.mock import patch
 
 from test import QiskitMachineLearningTestCase
 
@@ -110,6 +111,26 @@ class TestStatevectorKernel(QiskitMachineLearningTestCase):
         np.testing.assert_array_almost_equal(
             kernel_train, [[1, 0.9, 0.9], [0.4, 1, 1], [0.7, 0.8, 1]]
         )
+
+    def test_enforce_psd_asymmetric_shots(self):
+        """Opposite shot estimates both contribute to the projected training kernel."""
+        kernel = FidelityStatevectorKernel(feature_map=self.feature_map, shots=1)
+        # A possible one-shot matrix. Its symmetric part is already positive definite.
+        raw = np.array([[1, 1, 0], [0, 1, 1], [1, 0, 1]])
+        off_diagonal = raw[~np.eye(3, dtype=bool)]
+        with patch.object(kernel, "_add_shot_noise", side_effect=off_diagonal):
+            matrix = kernel.evaluate(self.sample_train[:3])
+
+        np.testing.assert_allclose(matrix, (raw + raw.T) / 2, rtol=0, atol=1e-12)
+
+    def test_enforce_psd_repeated_eigenvalues(self):
+        """Projection preserves a valid kernel with a repeated eigenvalue."""
+        kernel = FidelityStatevectorKernel(feature_map=self.feature_map, shots=2)
+        with patch.object(kernel, "_add_shot_noise", return_value=0.5):
+            matrix = kernel.evaluate(self.sample_train[:3])
+
+        expected = 0.5 * (np.eye(3) + np.ones((3, 3)))
+        np.testing.assert_allclose(matrix, expected, rtol=0, atol=1e-12)
 
     def test_enforce_psd(self):
         """Test enforce_psd"""

@@ -207,7 +207,7 @@ class TestOptimizers(QiskitAlgorithmsTestCase):
             self.assertFalse("bounds" in optimizer._kwargs)
 
         except TypeError:
-            # This would give: https://github.com/qiskit-community/qiskit-machine-learning/issues/570
+            # This would give: https://github.com/stfc/qiskit-machine-learning/issues/570
             self.fail(
                 "TypeError was raised unexpectedly when parsing bounds in SciPyOptimizer.minimize(...)."
             )

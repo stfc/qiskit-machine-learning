@@ -14,14 +14,19 @@
 """Tests for Fidelity."""
 
 import unittest
+from io import BytesIO
+from unittest.mock import Mock
 from test import QiskitAlgorithmsTestCase
 
 import numpy as np
+from qiskit import qpy
 from qiskit.circuit import ParameterVector, QuantumCircuit
 from qiskit.circuit.library import real_amplitudes
+from qiskit.quantum_info import Statevector
 
 from qiskit_machine_learning.state_fidelities import ComputeUncompute
 from qiskit_machine_learning.primitives import QMLSampler as Sampler
+from qiskit_machine_learning.exceptions import AlgorithmError
 
 
 class TestComputeUncompute(QiskitAlgorithmsTestCase):
@@ -216,6 +221,45 @@ class TestComputeUncompute(QiskitAlgorithmsTestCase):
         job = fidelity.run(circuit_1, circuit_2, self._left_params[0], self._right_params[0])
         result = job.result()
         np.testing.assert_allclose(result.fidelities, np.array([1.0]))
+
+    def test_qpy_parameter_binding(self):
+        """The two inputs must bind independently after a QPY round trip."""
+        for prefix in ("x", "y", "x_fidelity", "y_fidelity"):
+            with self.subTest(prefix=prefix):
+                # Each circuit uses one element of the same two-element vector.
+                params = ParameterVector(prefix, 2)
+                left, right = QuantumCircuit(1), QuantumCircuit(1)
+                left.ry(2 * params[1], 0)
+                right.ry(3 * params[0], 0)
+                circuit = ComputeUncompute(self._sampler)._construct_circuits(left, right)[0]
+
+                stream = BytesIO()
+                qpy.dump(circuit, stream)
+                stream.seek(0)
+                restored = qpy.load(stream)[0]
+                self.assertNotIn(params[0].name, {p.name for p in restored.parameters})
+                bound = restored.assign_parameters([np.pi / 4, np.pi / 3])
+                bound.remove_final_measurements()
+                # The rotations differ by pi/2. Swapping the inputs changes the overlap.
+                self.assertAlmostEqual(Statevector(bound).probabilities()[0], 0.5)
+
+    def test_job_failure_error_message(self):
+        """Only report a binding error when circuit deserialization failed."""
+        binding = "Cannot bind following parameters not present in expression"
+        for message, expected in [
+            (f"Circuit deserialization error. {binding}", "issues/1042"),
+            (f"QpyError: {binding}", "issues/1042"),
+            (binding, "Sampler job failed!"),
+            ("Circuit deserialization error. Invalid circuit", "Sampler job failed!"),
+            ("Job cancelled", "Sampler job failed!"),
+        ]:
+            with self.subTest(message=message):
+                job = Mock(spec=["result"])
+                error = RuntimeError(message)
+                job.result.side_effect = error
+                with self.assertRaisesRegex(AlgorithmError, expected) as caught:
+                    ComputeUncompute._call(job, False)
+                self.assertIs(caught.exception.__cause__, error)
 
 
 if __name__ == "__main__":

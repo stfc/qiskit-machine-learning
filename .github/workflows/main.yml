@@ -1,6 +1,7 @@
 # This code is part of a Qiskit project.
 #
 # (C) Copyright IBM 2021, 2026.
+# (C) Copyright UKRI-STFC (Hartree Centre) 2026.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -80,7 +81,7 @@ jobs:
           python tools/check_copyright.py -check
         if: ${{ !cancelled() }}
         shell: bash
-      - run: make spell
+      - run: make spell SPHINXOPTS="-E -a -j 1"
         if: ${{ !cancelled() }}
         shell: bash
       - name: Style Check
@@ -92,7 +93,7 @@ jobs:
       - name: Run make html
         run: |
           make clean_sphinx
-          make html
+          make html SPHINXOPTS="-E -a -j 1"
           cd docs/_build/html
           mkdir artifacts
           tar -zcvf artifacts/documentation.tar.gz --exclude=./artifacts .
@@ -104,7 +105,7 @@ jobs:
           name: documentation
           path: docs/_build/html/artifacts/documentation.tar.gz
         if: ${{ !cancelled() }}
-      - run: make doctest
+      - run: make doctest SPHINXOPTS="-E -a -j 1"
         if: ${{ !cancelled() }}
         shell: bash
   MachineLearning:
@@ -139,6 +140,7 @@ jobs:
         with:
           os: ${{ matrix.os }}
           python-version: ${{ matrix.python-version }}
+          qiskit-main: "false"
         if: ${{ !startsWith(github.ref, 'refs/heads/stable') && !startsWith(github.base_ref, 'stable/') }}
       - uses: ./.github/actions/install-machine-learning
       - run: make lint
@@ -151,7 +153,7 @@ jobs:
         with:
           os: ${{ matrix.os }}
           event-name: ${{ github.event_name }}
-          run-slow: ${{ contains(github.event.pull_request.labels.*.name, 'run_slow') }}
+          run-slow: ${{ contains(github.event.pull_request.labels.*.name, 'run_slow 🐢') }}
           python-version: ${{ matrix.python-version }}
         if: ${{ !cancelled() }}
       - name: Deprecation Messages
@@ -174,7 +176,7 @@ jobs:
           PYTHONWARNINGS: default
         run: |
           pip uninstall -y torch sparse
-          if [ "${{ github.event_name }}" == "schedule" ] || [ "${{ contains(github.event.pull_request.labels.*.name, 'run_slow') }}" == "true" ]; then
+          if [ "${{ github.event_name }}" == "schedule" ] || [ "${{ contains(github.event.pull_request.labels.*.name, 'run_slow 🐢') }}" == "true" ]; then
               export QISKIT_TESTS="run_slow"
           fi
           stestr --test-path test run
@@ -204,6 +206,7 @@ jobs:
         with:
           os: ${{ matrix.os }}
           python-version: ${{ matrix.python-version }}
+          qiskit-main: "false"
         if: ${{ !startsWith(github.ref, 'refs/heads/stable') && !startsWith(github.base_ref, 'stable/') }}
       - uses: ./.github/actions/install-machine-learning
       - name: Install Dependencies
@@ -218,7 +221,7 @@ jobs:
           QISKIT_DOCS_BUILD_TUTORIALS: 'always'
         run: |
           echo "earliest_version: 0.1.0" >> releasenotes/config.yaml
-          make html
+          make html SPHINXOPTS="-E -a -j 1"
           cd docs/_build/html
           mkdir artifacts
           tar -zcvf artifacts/tutorials.tar.gz --exclude=./artifacts .
@@ -247,7 +250,7 @@ jobs:
           echo "earliest_version: 0.1.0" >> releasenotes/config.yaml
           # ignore unreleased/untagged notes
           tools/ignore_untagged_notes.sh
-          make html
+          make html SPHINXOPTS="-E -a -j 1"
           cd docs/_build/html
           mkdir artifacts
           tar -zcvf artifacts/tutorials.tar.gz --exclude=./artifacts .

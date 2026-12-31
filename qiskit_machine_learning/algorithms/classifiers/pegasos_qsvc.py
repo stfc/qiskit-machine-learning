@@ -18,7 +18,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime
 import numpy as np
-from sklearn.base import ClassifierMixin
+from sklearn.base import BaseEstimator, ClassifierMixin
 
 from ...algorithms.serializable_model import SerializableModelMixin
 from ...exceptions import QiskitMachineLearningError
@@ -28,7 +28,7 @@ from ...utils import algorithm_globals
 logger = logging.getLogger(__name__)
 
 
-class PegasosQSVC(ClassifierMixin, SerializableModelMixin):
+class PegasosQSVC(ClassifierMixin, SerializableModelMixin, BaseEstimator):
     r"""
     Implements Pegasos Quantum Support Vector Classifier algorithm. The algorithm has been
     developed in [1] and includes methods ``fit``, ``predict`` and ``decision_function`` following
@@ -101,6 +101,7 @@ class PegasosQSVC(ClassifierMixin, SerializableModelMixin):
         self._quantum_kernel = quantum_kernel
         self._precomputed = precomputed
         self._num_steps = num_steps
+        self.seed = seed
         if seed is not None:
             algorithm_globals.random_seed = seed
 
@@ -156,7 +157,8 @@ class PegasosQSVC(ClassifierMixin, SerializableModelMixin):
             raise ValueError("X has to be a 2D array")
         if np.ndim(y) != 1:
             raise ValueError("y has to be a 1D array")
-        if len(np.unique(y)) != 2:
+        classes = np.unique(y)
+        if len(classes) != 2:
             raise ValueError("Only binary classification is supported")
         if X.shape[0] != y.shape[0]:
             raise ValueError("'X' and 'y' have to contain the same number of samples")
@@ -171,9 +173,8 @@ class PegasosQSVC(ClassifierMixin, SerializableModelMixin):
         # reset the fit state
         self.fit_status_ = PegasosQSVC.UNFITTED
 
-        # the algorithm works with labels in {+1, -1}
-        self._label_pos = np.unique(y)[0]
-        self._label_neg = np.unique(y)[1]
+        # Pegasos internally assigns +1 to the first sorted class.
+        self._label_pos, self._label_neg = classes
         self._label_map = {self._label_pos: +1, self._label_neg: -1}
 
         # the training data are later needed for prediction
@@ -189,18 +190,44 @@ class PegasosQSVC(ClassifierMixin, SerializableModelMixin):
         for step in range(1, self._num_steps + 1):
             # for every step, a random index (determining a random datum) is fixed
             i = int(algorithm_globals.random.integers(0, len(y)))
-
-            value = self._compute_weighted_kernel_sum(i, X, training=True)
-
-            if (self._label_map[y[i]] * self.C / step) * value < 1:
-                # only way for a component of alpha to become non zero
-                self._alphas[i] = self._alphas.get(i, 0) + 1
+            self._update_step(i, X, y, step)
 
         self.fit_status_ = PegasosQSVC.FITTED
 
         logger.debug("Fit completed after %s", str(datetime.now() - t_0)[:-7])
 
         return self
+
+    def _update_step(self, index: int, X: np.ndarray, y: np.ndarray, step: int) -> None:
+        """
+        Implements an update step for the fit method.
+
+        Args:
+            index: Index of the selected training sample.
+            X: Training features.
+            y: Training labels.
+            step: Current training step.
+        """
+        value = self._compute_weighted_kernel_sum(index, X, training=True)
+
+        if (self._label_map[y[index]] * self.C / step) * value < 1:
+            # only way for a component of alpha to become non zero
+            self._alphas[index] = self._alphas.get(index, 0) + 1
+
+    def __sklearn_is_fitted__(self) -> bool:
+        """Return whether training completed successfully."""
+        return self.fit_status_ == self.FITTED
+
+    @property
+    def classes_(self) -> np.ndarray:
+        """Return fitted labels in probability column order.
+
+        Raises:
+            AttributeError: If the classifier has not been fitted.
+        """
+        if not self.__sklearn_is_fitted__():
+            raise AttributeError("Fit the classifier before accessing classes_.")
+        return np.array([self._label_pos, self._label_neg])
 
     # pylint: disable=invalid-name
     def predict(self, X: np.ndarray) -> np.ndarray:
@@ -229,7 +256,7 @@ class PegasosQSVC(ClassifierMixin, SerializableModelMixin):
 
         t_0 = datetime.now()
         values = self.decision_function(X)
-        y = np.array([self._label_pos if val > 0 else self._label_neg for val in values])
+        y = np.where(values < 0, self._label_pos, self._label_neg)
         logger.debug("Prediction completed after %s", str(datetime.now() - t_0)[:-7])
 
         return y
@@ -253,17 +280,19 @@ class PegasosQSVC(ClassifierMixin, SerializableModelMixin):
         Returns:
             np.ndarray: An array of shape ``(n_samples, 2)``, representing the predicted class
                 probabilities (in the range :math:`[0, 1]`) for each sample in ``X``.
+                Columns follow the sorted order of the class labels.
         """
         values = self.decision_function(X)
 
-        probabilities = 1 / (1 + np.exp(-values))  # Sigmoid activation function
-        probabilities = np.dstack((1 - probabilities, probabilities))[0]
-
-        return probabilities
+        first_class = 1 / (1 + np.exp(values))
+        return np.column_stack((first_class, 1 - first_class))
 
     def decision_function(self, X: np.ndarray) -> np.ndarray:
         """
         Evaluate the decision function for the samples in ``X``.
+
+        Positive scores favor ``classes_[1]`` and negative scores favor ``classes_[0]``.
+        A score of zero predicts ``classes_[1]``.
 
         Args:
             X: Features. For a callable kernel (an instance of
@@ -295,7 +324,30 @@ class PegasosQSVC(ClassifierMixin, SerializableModelMixin):
         for i in range(X.shape[0]):
             values[i] = self._compute_weighted_kernel_sum(i, X, training=False)
 
-        return values
+        # scikit-learn assigns positive binary scores to the second class.
+        return -values
+
+    def _evaluate_kernel(
+        self, x: np.ndarray, x_supp: np.ndarray, support_indices: list[int]
+    ) -> np.ndarray:
+        """
+        Evaluate the kernel function for a single data point and the support vectors.
+
+        Args:
+            x: Data point to evaluate.
+            x_supp: Support vectors.
+            support_indices: Training data indices corresponding to the support vectors x_supp.
+
+        Returns:
+            Kernel values between the data point and support vectors.
+        """
+
+        if not self._precomputed:
+            kernel = self._quantum_kernel.evaluate(x, x_supp) + self._kernel_offset
+        else:
+            kernel = x[support_indices]
+
+        return kernel
 
     def _compute_weighted_kernel_sum(self, index: int, X: np.ndarray, training: bool) -> float:
         """Helper function to compute the weighted sum over support vectors used for both training
@@ -319,11 +371,8 @@ class PegasosQSVC(ClassifierMixin, SerializableModelMixin):
         # for prediction
         else:
             x_supp = self._x_train[support_indices]
-        if not self._precomputed:
-            # evaluate kernel function only for the fixed datum and the support vectors
-            kernel = self._quantum_kernel.evaluate(X[index], x_supp) + self._kernel_offset
-        else:
-            kernel = X[index, support_indices]
+
+        kernel = self._evaluate_kernel(X[index], x_supp, support_indices)
 
         # map the training labels of the support vectors to {-1,1}
         y = np.array(list(map(self._label_map.get, self._y_train[support_indices])))

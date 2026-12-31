@@ -407,7 +407,7 @@ class TestTorchConnector(TestTorch):
         Additional Test Scenario:
         - Tests `_get_einsum_signature` in the context of a convolutional layer based on Sampler QNN,
           using a 4-D input tensor (batch, channel, height, width) to ensure compatibility.
-          This test mirrors Issue https://github.com/qiskit-community/qiskit-machine-learning/issues/716
+          This test mirrors Issue https://github.com/stfc/qiskit-machine-learning/issues/716
 
         Note: Backward test is run implicitly within the context of convolutional layer execution.
 
@@ -418,7 +418,7 @@ class TestTorchConnector(TestTorch):
             _get_einsum_signature(30)
 
         # Test with a convolutional layer based on Sampler QNN and 4-D input
-        # Refer to issue https://github.com/qiskit-community/qiskit-machine-learning/issues/716
+        # Refer to issue https://github.com/stfc/qiskit-machine-learning/issues/716
         import torch
 
         model = self._create_convolutional_layer(3, 1, 3, 3)

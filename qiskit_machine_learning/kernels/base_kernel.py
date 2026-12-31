@@ -141,16 +141,18 @@ class BaseKernel(ABC):
 
     def _make_psd(self, kernel_matrix: np.ndarray) -> np.ndarray:
         r"""
-        Find the closest positive semi-definite approximation to a symmetric kernel matrix.
-        The (symmetric) matrix should always be positive semi-definite by construction,
-        but this can be violated in case of noise, such as sampling noise.
+        Find the closest positive semidefinite kernel matrix in Frobenius norm.
+
+        Shot noise can give different estimates for the two directions of a pair.
+        The skew-symmetric part contributes the same error for every symmetric
+        candidate, so only the symmetric part needs to be projected.
 
         Args:
-            kernel_matrix: Symmetric 2D array of the kernel entries.
+            kernel_matrix: Real square array of kernel entries.
 
         Returns:
-            The closest positive semi-definite matrix.
+            The closest positive semidefinite matrix.
         """
-        w, v = np.linalg.eig(kernel_matrix)
-        m = v @ np.diag(np.maximum(0, w)) @ v.transpose()
-        return m.real
+        symmetric = (kernel_matrix + kernel_matrix.T) / 2
+        eigenvalues, eigenvectors = np.linalg.eigh(symmetric)
+        return (eigenvectors * np.maximum(eigenvalues, 0)) @ eigenvectors.T

@@ -182,11 +182,21 @@ class BaseStateFidelity(ABC):
             else:
                 self._check_qubits_match(circuit_1, circuit_2)
 
-                # re-parametrize input circuits
                 # TODO: make smarter checks to avoid unnecessary re-parametrizations
-                parameters_1 = ParameterVector("x", circuit_1.num_parameters)
+                # Older QPY readers identify vectors by name, even after reassignment.
+                prefixes = {
+                    param.name.partition("[")[0]
+                    for source in (circuit_1, circuit_2)
+                    for param in source.parameters
+                }
+                name_1, name_2 = "x_fidelity", "y_fidelity"
+                while name_1 in prefixes or name_2 in prefixes:
+                    name_1 += "_"
+                    name_2 += "_"
+
+                parameters_1 = ParameterVector(name_1, circuit_1.num_parameters)
                 parametrized_circuit_1 = circuit_1.assign_parameters(parameters_1)
-                parameters_2 = ParameterVector("y", circuit_2.num_parameters)
+                parameters_2 = ParameterVector(name_2, circuit_2.num_parameters)
                 parametrized_circuit_2 = circuit_2.assign_parameters(parameters_2)
 
                 circuit = self.create_fidelity_circuit(

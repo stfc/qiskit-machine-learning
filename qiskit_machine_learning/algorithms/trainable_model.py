@@ -158,10 +158,7 @@ class TrainableModel(SerializableModelMixin):
 
     @property
     def fit_result(self) -> OptimizerResult:
-        """Returns a resulting object from the optimization procedure. Please refer to the
-        documentation of the `OptimizerResult
-        <https://qiskit-community.github.io/qiskit-machine-learning/stubs/qiskit_machine_learning.optimizers.OptimizerResult.html>`_
-        class for more details.
+        """Return the :class:`~qiskit_machine_learning.optimizers.OptimizerResult` from training.
 
         Raises:
             QiskitMachineLearningError: If the model has not been fit.

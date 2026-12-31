@@ -1,0 +1,5 @@
+---
+fixes:
+  - |
+    Fixed a QPY deserialization failure in ``ComputeUncompute`` when a
+    generated parameter vector reused a name from an input circuit.

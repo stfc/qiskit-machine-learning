@@ -1,0 +1,7 @@
+---
+fixes:
+  - |
+    :class:`~qiskit_machine_learning.utils.loss_functions.BatchedSubKernelSVCLoss`
+    now raises a ``ValueError`` when sub-kernel sampling is enabled and a training
+    fold contains fewer or more than two classes. Previously, sampling could
+    silently omit classes beyond the first two.

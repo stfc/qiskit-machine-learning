@@ -1,0 +1,6 @@
+---
+fixes:
+  - |
+    Fixed the reversed columns in ``PegasosQSVC.predict_proba``. The columns
+    now follow the sorted class labels. For labels 0 and 1, the second
+    column now gives the probability of class 1.

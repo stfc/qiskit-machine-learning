@@ -69,8 +69,9 @@ nbsphinx_prolog = """
 
         __"""
 
-vers = version.split(".")
-link_str = f" https://github.com/stfc/qiskit-machine-learning/blob/stable/{vers[0]}.{vers[1]}/docs/"
+stable_branch = "stable/" + ".".join(version.split(".")[:2])
+source_branch = stable_branch if os.getenv("GITHUB_REF_NAME") == stable_branch else "main"
+link_str = f" https://github.com/stfc/qiskit-machine-learning/blob/{source_branch}/docs/"
 nbsphinx_prolog += link_str + "{{ docname }}"
 
 # -- General configuration ---------------------------------------------------
@@ -179,28 +180,3 @@ intersphinx_mapping = {
 }
 
 html_context = {"analytics_enabled": True}
-
-# Torch fails loading as Module base class.
-# Mock its imports in order to ignore it.
-autodoc_mock_imports = ["torch"]
-
-
-def autodoc_process_bases(app, name, obj, options, bases):
-    """
-    Now tha Torch is mocked, it needs a fake class in order to
-    to print its class name correctly in the base class list.
-    """
-    for idx, base in enumerate(bases):
-        base_str = str(base)
-        if base_str.startswith("torch.nn") and base_str.endswith("Module"):
-
-            class _MLMock:
-                pass
-
-            _MLMock.__name__ = base_str
-            bases[idx] = _MLMock
-
-
-# -- Extension configuration -------------------------------------------------
-def setup(app):
-    app.connect("autodoc-process-bases", autodoc_process_bases)

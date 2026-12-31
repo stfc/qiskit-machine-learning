@@ -1,6 +1,7 @@
 # This code is part of a Qiskit project.
 #
-# (C) Copyright IBM 2021, 2025.
+# (C) Copyright IBM 2021, 2026.
+# (C) Copyright UKRI-STFC (Hartree Centre) 2026.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -28,6 +29,12 @@ jobs:
         python-version: ['3.11']
     steps:
       - uses: actions/checkout@v7
+      - name: Verify release tag
+        run: |
+          if [[ "$GITHUB_REF_NAME" != "$(cat qiskit_machine_learning/VERSION.txt)" ]]; then
+            echo "::error::Release tag must match qiskit_machine_learning/VERSION.txt"
+            exit 1
+          fi
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}

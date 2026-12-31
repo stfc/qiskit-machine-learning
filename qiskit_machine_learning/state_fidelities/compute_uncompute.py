@@ -193,6 +193,16 @@ class ComputeUncompute(BaseStateFidelity):
         try:
             result = job.result()
         except Exception as exc:
+            message = str(exc)
+
+            if "Cannot bind following parameters not present in expression" in message and (
+                "QpyError" in message or "Circuit deserialization error" in message
+            ):
+                raise AlgorithmError(
+                    "Sampler job failed during circuit deserialization while binding parameters. "
+                    "See https://github.com/stfc/qiskit-machine-learning/issues/1042"
+                ) from exc
+
             raise AlgorithmError("Sampler job failed!") from exc
 
         quasi_dists = _post_process_v2(result, num_virtual_qubits)

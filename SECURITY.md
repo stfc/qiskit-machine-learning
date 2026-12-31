@@ -15,7 +15,7 @@ As an additional resource, you can find more details on the release and support 
 You can privately report a potential vulnerability or security issue
 via the GitHub security vulnerabilities feature, which can be accessed here:
 
-https://github.com/qiskit-community/qiskit-machine-learning/security/advisories
+https://github.com/stfc/qiskit-machine-learning/security/advisories
 
 > [!IMPORTANT]
 > We kindly ask that you do not open a public GitHub issue about the vulnerability until we have had a chance to 

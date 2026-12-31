@@ -9,10 +9,11 @@ Qiskit Machine Learning introduces fundamental computational building blocks, su
 Kernels and Quantum Neural Networks, used in various applications including classification
 and regression.
 
-This library is part of the Qiskit Community ecosystem, a collection of high-level codes that are based
-on the Qiskit software development kit. As of version ``0.7``, Qiskit Machine Learning is co-maintained
-by IBM and the `Hartree Center <https://www.hartree.stfc.ac.uk/>`__, part of the UK Science and
-Technologies Facilities Council (STFC).
+As of version ``0.10.0``, this library is hosted by UK Research and Innovation's
+Science and Technology Facilities Council (STFC) as part of its ecosystem of high-level
+codes based on the Qiskit software development kit. It is maintained by the
+`Hartree Centre <https://www.hartree.stfc.ac.uk/>`__ and builds
+on the work of IBM and other contributors.
 
 A description of the library structure, features, and domain-specific applications, can be found
 in a dedicated `ArXiv paper <https://arxiv.org/abs/2505.17756>`__. If you use Qiskit Machine Learning
@@ -36,7 +37,7 @@ Kernel-based methods
 ---------------------
 
 The :class:`~qiskit_machine_learning.kernels.FidelityQuantumKernel`
-class uses the :class:`~qiskit_algorithms.state_fidelities.BaseStateFidelity`
+class uses the :class:`~qiskit_machine_learning.state_fidelities.BaseStateFidelity`
 algorithm. It computes kernel matrices for datasets and can be combined with a Quantum Support Vector Classifier (:class:`~qiskit_machine_learning.algorithms.QSVC`)
 or a Quantum Support Vector Regressor (:class:`~qiskit_machine_learning.algorithms.QSVR`)
 to solve classification or regression problems respectively. It is also compatible with classical kernel-based machine learning algorithms.
@@ -47,11 +48,11 @@ Quantum Neural Networks (QNNs)
 Qiskit Machine Learning defines a generic interface for neural networks, implemented by two core (derived) primitives:
 
 - :class:`~qiskit_machine_learning.neural_networks.EstimatorQNN` leverages the Qiskit
-  `Estimator <https://quantum.cloud.ibm.com/docs/api/qiskit/1.4/qiskit.primitives.BaseEstimator>`__ primitive, combining parametrized quantum circuits
+  `Estimator <https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.primitives.BaseEstimatorV2>`__ primitive, combining parametrized quantum circuits
   with quantum mechanical observables. The output is the expected value of the observable.
 
 - :class:`~qiskit_machine_learning.neural_networks.SamplerQNN` leverages the Qiskit
-  `Sampler <https://quantum.cloud.ibm.com/docs/api/qiskit/1.4/qiskit.primitives.BaseSampler>`__ primitive,
+  `Sampler <https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.primitives.BaseSamplerV2>`__ primitive,
   translating bit-string counts into the desired outputs.
 
 To train and use neural networks, Qiskit Machine Learning provides learning algorithms such as the :class:`~qiskit_machine_learning.algorithms.NeuralNetworkClassifier`

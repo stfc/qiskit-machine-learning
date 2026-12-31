@@ -51,7 +51,7 @@ setuptools.setup(
     long_description_content_type="text/markdown",
     url="https://github.com/stfc/qiskit-machine-learning",
     author="Qiskit Machine Learning Development Team",
-    author_email="qiskit@us.ibm.com",
+    maintainer="UKRI-STFC (Hartree Centre)",
     license="Apache-2.0",
     classifiers=[
         "Environment :: Console",

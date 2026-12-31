@@ -19,10 +19,11 @@ Qiskit Machine Learning introduces fundamental computational building blocks, su
 Kernels and Quantum Neural Networks, used in various applications including classification 
 and regression.
 
-This library is part of the Qiskit Community ecosystem, a collection of high-level libraries that are based
-on the Qiskit software development kit. As of version `0.7`, Qiskit Machine Learning is co-maintained
-by IBM and the [Hartree Centre](https://www.hartree.stfc.ac.uk/), part of the UK Science and 
-Technologies Facilities Council (STFC).
+As of version `0.10.0`, this library is hosted by UK Research and Innovation's
+Science and Technology Facilities Council (STFC) as part of its ecosystem of high-level
+codes based on the Qiskit software development kit. It is maintained by the
+[Hartree Centre](https://www.hartree.stfc.ac.uk/) and builds
+on the work of IBM and other contributors.
 
 > [!NOTE]
 > A description of the library structure, features, and domain-specific applications, can be found 
@@ -43,7 +44,7 @@ The Qiskit Machine Learning framework aims to be:
 
 ### Kernel-based methods
 
-The [`FidelityQuantumKernel`](https://stfc.github.io/qiskit-machine-learning/stubs/qiskit_machine_learning.kernels.QuantumKernel.html#qiskit_machine_learning.kernels.FidelityQuantumKernel) 
+The [`FidelityQuantumKernel`](https://stfc.github.io/qiskit-machine-learning/stubs/qiskit_machine_learning.kernels.FidelityQuantumKernel.html#qiskit_machine_learning.kernels.FidelityQuantumKernel)
 class uses the [`Fidelity`](https://stfc.github.io/qiskit-machine-learning/stubs/qiskit_machine_learning.state_fidelities.BaseStateFidelity.html) 
 algorithm. It computes kernel matrices for datasets and can be combined with a Quantum Support Vector Classifier ([`QSVC`](https://stfc.github.io/qiskit-machine-learning/stubs/qiskit_machine_learning.algorithms.QSVC.html#qiskit_machine_learning.algorithms.QSVC)) 
 or a Quantum Support Vector Regressor ([`QSVR`](https://stfc.github.io/qiskit-machine-learning/stubs/qiskit_machine_learning.algorithms.QSVR.html#qiskit_machine_learning.algorithms.QSVR)) 
@@ -54,9 +55,9 @@ to solve classification or regression problems respectively. It is also compatib
 
 Qiskit Machine Learning defines a generic interface for neural networks, implemented by two core (derived) primitives:
 
-- **[`EstimatorQNN`](https://stfc.github.io/qiskit-machine-learning/stubs/qiskit_machine_learning.neural_networks.EstimatorQNN.html):** Leverages the [`Estimator`](https://quantum.cloud.ibm.com/docs/api/qiskit/1.4/qiskit.primitives.BaseEstimator) primitive, combining parametrized quantum circuits with quantum mechanical observables. The output is the expected value of the observable.
+- **[`EstimatorQNN`](https://stfc.github.io/qiskit-machine-learning/stubs/qiskit_machine_learning.neural_networks.EstimatorQNN.html):** Leverages the [`Estimator`](https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.primitives.BaseEstimatorV2) primitive, combining parametrized quantum circuits with quantum mechanical observables. The output is the expected value of the observable.
   
-- **[`SamplerQNN`](https://stfc.github.io/qiskit-machine-learning/stubs/qiskit_machine_learning.neural_networks.SamplerQNN.html):** Leverages the [`Sampler`](https://quantum.cloud.ibm.com/docs/api/qiskit/1.4/qiskit.primitives.BaseSampler) primitive, translating bit-string counts into the desired outputs.
+- **[`SamplerQNN`](https://stfc.github.io/qiskit-machine-learning/stubs/qiskit_machine_learning.neural_networks.SamplerQNN.html):** Leverages the [`Sampler`](https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.primitives.BaseSamplerV2) primitive, translating bit-string counts into the desired outputs.
 
 To train and use neural networks, Qiskit Machine Learning provides learning algorithms such as the [`NeuralNetworkClassifier`](https://stfc.github.io/qiskit-machine-learning/stubs/qiskit_machine_learning.algorithms.NeuralNetworkClassifier.html#qiskit_machine_learning.algorithms.NeuralNetworkClassifier) 
 and [`NeuralNetworkRegressor`](https://stfc.github.io/qiskit-machine-learning/stubs/qiskit_machine_learning.algorithms.NeuralNetworkRegressor.html#qiskit_machine_learning.algorithms.NeuralNetworkRegressor). 

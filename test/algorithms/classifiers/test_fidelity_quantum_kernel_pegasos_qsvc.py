@@ -93,7 +93,7 @@ class TestPegasosQSVC(QiskitMachineLearningTestCase):
         pegasos_qsvc.fit(self.sample_train, self.label_train)
         decision_function = pegasos_qsvc.decision_function(self.sample_test)
 
-        self.assertTrue(np.all((decision_function > 0) == (self.label_test == 0)))
+        self.assertTrue(np.all((decision_function > 0) == (self.label_test == 1)))
 
     def test_qsvc_4d(self):
         """Test PegasosQSVC with 4-dimensional input data"""

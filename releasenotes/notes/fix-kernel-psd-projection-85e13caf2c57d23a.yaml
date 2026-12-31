@@ -1,0 +1,7 @@
+---
+fixes:
+  - |
+    Fixed a problem where ``enforce_psd=True`` could return an indefinite
+    training kernel when shot noise made opposite entries differ. The
+    projection now averages both estimates before clipping negative
+    eigenvalues. It also preserves valid kernels with repeated eigenvalues.

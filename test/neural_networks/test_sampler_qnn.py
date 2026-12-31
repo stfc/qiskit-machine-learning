@@ -445,7 +445,7 @@ class TestSamplerQNN(QiskitMachineLearningTestCase):
         """Test that _postprocess correctly marginalizes ancilla qubits
         when the circuit has been transpiled to a larger backend.
 
-        Regression test for https://github.com/qiskit-community/qiskit-machine-learning/issues/1040
+        Regression test for https://github.com/stfc/qiskit-machine-learning/issues/1040
 
         The bug: SamplerQNN._postprocess filters measurements by
         integer value (key_int < 2^num_logical_qubits). This causes two

@@ -95,6 +95,7 @@ confint
 cong
 contravariance
 convolutional
+cosets
 cpu
 creg
 crossentropyloss
@@ -118,6 +119,7 @@ datasets
 deepcopy
 denoising
 deriv
+deserialization
 deterministically
 diag
 dicts
@@ -186,6 +188,7 @@ fi
 fidelities
 fidelity
 fidelityquantumkernel
+fiducial
 filippo
 fletcher
 fm
@@ -260,6 +263,7 @@ instantiations
 integrations
 interatomic
 interdependencies
+intra
 ints
 iprint
 iqft
@@ -400,10 +404,12 @@ onboarding
 onodera
 opflow
 optim
+optimisation
 optimizer's
 optimizers
 orthonormal
 otimes
+overfit
 overfits
 overfitted
 overfitting
@@ -473,6 +479,7 @@ qgts
 qinds
 qiskit
 qiskit's
+qka
 qml
 qn
 qnn
@@ -581,6 +588,7 @@ subcircuits
 subclassed
 subclasses
 subcomponents
+subgraph
 subplex
 submodules
 subobjects
@@ -628,6 +636,7 @@ unitaries
 univariate
 uno
 unscaled
+unselected
 unsymmetric
 utf
 utils

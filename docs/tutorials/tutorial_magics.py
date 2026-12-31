@@ -14,7 +14,6 @@
 
 """A module for version and copyright magics."""
 
-import datetime
 import platform
 import time
 from sys import modules
@@ -33,12 +32,11 @@ class Copyright(Magics):
     @line_magic
     def qiskit_copyright(self, line="", cell=None):
         """A Jupyter magic function return qiskit copyright"""
-        now = datetime.datetime.now()
-
         html = "<div style='width: 100%; background-color:#d5d9e0;"
         html += "padding-left: 10px; padding-bottom: 10px; padding-right: 10px; padding-top: 5px'>"
         html += "<h3>This code is a part of a Qiskit project</h3>"
-        html += "<p>&copy; Copyright IBM 2017, %s.</p>" % now.year
+        html += "<p>&copy; Copyright IBM 2017, 2026.</p>"
+        html += "<p>(C) Copyright UKRI-STFC (Hartree Centre) 2026.</p>"
         html += "<p>This code is licensed under the Apache License, Version 2.0. You may<br>"
         html += "obtain a copy of this license in the LICENSE.txt file in the root directory<br> "
         html += "of this source tree or at http://www.apache.org/licenses/LICENSE-2.0."

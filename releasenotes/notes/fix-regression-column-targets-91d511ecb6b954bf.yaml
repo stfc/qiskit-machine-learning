@@ -1,0 +1,9 @@
+---
+fixes:
+  - |
+    Fixed regression kernel losses for targets shaped ``(n_samples, 1)``.
+    :class:`~qiskit_machine_learning.utils.loss_functions.MSRLoss`,
+    :class:`~qiskit_machine_learning.utils.loss_functions.MARLoss` and
+    :class:`~qiskit_machine_learning.utils.loss_functions.HuberLoss` now compare
+    each prediction only with its corresponding target. :class:`~qiskit_machine_learning.utils.loss_functions.SVRLoss`
+    now returns a scalar for these targets.

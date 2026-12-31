@@ -25,6 +25,7 @@ Connectors
 .. autosummary::
    :toctree: ../stubs/
    :nosignatures:
+   :template: autosummary/class_no_inherited_members.rst
 
    TorchConnector
 

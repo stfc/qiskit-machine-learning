@@ -66,7 +66,7 @@ def derive_num_qubits_feature_map_ansatz(
         ``None``) and construct ``feature_map`` and ``ansatz`` with matching numbers of qubits
         before calling this function.
 
-        See https://github.com/qiskit-community/qiskit-machine-learning/issues/1010 for details.
+        See https://github.com/stfc/qiskit-machine-learning/issues/1010 for details.
 
 
     Args:
@@ -93,7 +93,7 @@ def derive_num_qubits_feature_map_ansatz(
             msg=(
                 "The num_qubits argument and the qubit auto-alignment of circuits are "
                 "deprecated and will be removed. "
-                "See https://github.com/qiskit-community/qiskit-machine-learning/issues/1010 "
+                "See https://github.com/stfc/qiskit-machine-learning/issues/1010 "
                 "for more details."
             ),
             version="0.10.0",
@@ -128,7 +128,7 @@ def derive_num_qubits_feature_map_ansatz(
                 "Qubit auto-alignment of circuits is deprecated and will be removed. "
                 "In the future, an error will be raised if the number of qubits in "
                 "feature_map and ansatz are note the same. "
-                "See https://github.com/qiskit-community/qiskit-machine-learning/issues/1010 "
+                "See https://github.com/stfc/qiskit-machine-learning/issues/1010 "
                 "for more details."
             ),
             version="0.10.0",
@@ -175,7 +175,7 @@ def _pad_if_needed(circ: QuantumCircuit, requested_num_qubits: int) -> QuantumCi
     .. warning::
 
         This function is **deprecated** as of version ``0.9.1``.
-        See https://github.com/qiskit-community/qiskit-machine-learning/issues/1010 for details.
+        See https://github.com/stfc/qiskit-machine-learning/issues/1010 for details.
     """
     circ_nq = circ.num_qubits
 
