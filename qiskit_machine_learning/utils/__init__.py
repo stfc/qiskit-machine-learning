@@ -26,6 +26,7 @@ Utilities
    :toctree:
 
    loss_functions
+   v_information
 
 """
 

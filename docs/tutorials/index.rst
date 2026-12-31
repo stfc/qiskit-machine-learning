@@ -3,6 +3,8 @@ Machine Learning Tutorials
 ##########################
 
 
+See :doc:`15_v_information` for an example of training-set selection.
+
 .. nbgallery::
     :glob:
 

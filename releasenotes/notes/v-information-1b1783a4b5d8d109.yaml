@@ -1,0 +1,7 @@
+---
+features:
+  - |
+    Added ``qiskit_machine_learning.utils.v_information`` for classification.
+    Compute pointwise log gains over a fixed null input and average them
+    to estimate V-usable information. Use untrained predictions to sample
+    a training subset. See the V-information tutorial for an example.
