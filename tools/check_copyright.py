@@ -1,7 +1,7 @@
 # This code is part of a Qiskit project.
 #
 # (C) Copyright IBM 2020, 2026.
-# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2026.
+# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2027.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -28,6 +28,7 @@ class CopyrightChecker:
 
     _UTF_STRING = "# -*- coding: utf-8 -*-"
     _IBM_COPYRIGHT_STRING = "# (C) Copyright IBM "
+    _IBM_LAST_YEAR = 2026
     _STFC_COPYRIGHT_STRING = "# (C) Copyright UKRI-STFC (Hartree Centre) "
     _STFC_COPYRIGHT_YEAR = 2024
 
@@ -81,7 +82,7 @@ class CopyrightChecker:
         if err_str:
             raise builtins.Exception(err_str)
 
-        return out_str.splitlines()
+        return [os.path.normpath(path) for path in out_str.splitlines()]
 
     def _get_file_last_year(self, relative_path: str) -> int:
         last_year = None
@@ -157,7 +158,9 @@ class CopyrightChecker:
                     last_year = self._get_file_last_year(relative_path)
 
                 ibm_start_year, _ = get_years(file_lines[ibm_idx])
-                ibm_line = new_line(self._IBM_COPYRIGHT_STRING, ibm_start_year, last_year)
+                ibm_line = new_line(
+                    self._IBM_COPYRIGHT_STRING, ibm_start_year, min(last_year, self._IBM_LAST_YEAR)
+                )
 
                 if file_lines[ibm_idx] != ibm_line:
                     if self._check:

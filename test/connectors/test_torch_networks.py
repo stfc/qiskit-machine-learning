@@ -1,7 +1,7 @@
 # This code is part of a Qiskit project.
 #
 # (C) Copyright IBM 2022, 2026.
-# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2026.
+# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2027.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -28,7 +28,7 @@ from qiskit_machine_learning.utils import algorithm_globals
 
 
 @ddt
-class TestTorchNetworks(TestTorch):
+class TestTorchNetworks(TestTorch):  # pylint: disable=abstract-method
     """Base class for hybrid PyTorch network tests."""
 
     def _create_network(self, qnn: NeuralNetwork, output_size: int):

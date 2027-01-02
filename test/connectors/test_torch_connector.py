@@ -1,7 +1,7 @@
 # This code is part of a Qiskit project.
 #
 # (C) Copyright IBM 2021, 2026.
-# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2026.
+# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2027.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -34,7 +34,7 @@ from qiskit_machine_learning.utils import algorithm_globals
 
 
 @ddt
-class TestTorchConnector(TestTorch):
+class TestTorchConnector(TestTorch):  # pylint: disable=abstract-method
     """Torch Connector Tests."""
 
     def setup_test(self):
