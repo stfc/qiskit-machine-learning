@@ -1,7 +1,7 @@
 # This code is part of a Qiskit project.
 #
 # (C) Copyright IBM 2022, 2026.
-# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2026.
+# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2027.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -18,10 +18,12 @@ from test import QiskitMachineLearningTestCase
 import numpy as np
 from ddt import data, ddt
 from qiskit.circuit import Parameter, QuantumCircuit
+from qiskit.circuit.library import zz_feature_map
 from qiskit.providers.fake_provider import GenericBackendV2
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from qiskit_ibm_runtime import EstimatorV2, Session
 from qiskit_ibm_runtime.options import EstimatorOptions, SimulatorOptions
+from qiskit_machine_learning import QiskitMachineLearningError
 from qiskit_machine_learning.primitives import QMLEstimator as Estimator
 from qiskit_machine_learning.algorithms import VQR
 from qiskit_machine_learning.optimizers import COBYLA, L_BFGS_B
@@ -104,7 +106,7 @@ class TestVQR(QiskitMachineLearningTestCase):
 
     def test_properties(self):
         """Test properties of VQR."""
-        vqr = VQR(num_qubits=2)
+        vqr = VQR(feature_map=zz_feature_map(2))
         self.assertIsNotNone(vqr.feature_map)
         self.assertIsInstance(vqr.feature_map, QuantumCircuit)
         self.assertEqual(vqr.feature_map.num_qubits, 2)
@@ -115,10 +117,15 @@ class TestVQR(QiskitMachineLearningTestCase):
 
         self.assertEqual(vqr.num_qubits, 2)
 
+    def test_mismatched_circuits(self):
+        """Reject different circuit widths before constructing the regressor."""
+        with self.assertRaises(QiskitMachineLearningError):
+            VQR(feature_map=QuantumCircuit(2), ansatz=QuantumCircuit(1))
+
     def test_incorrect_observable(self):
         """Test VQR with a wrong observable."""
         with self.assertRaises(ValueError):
-            _ = VQR(num_qubits=2, observable=QuantumCircuit(2))
+            _ = VQR(feature_map=zz_feature_map(2), observable=QuantumCircuit(2))
 
     @data(
         # optimizer, has ansatz

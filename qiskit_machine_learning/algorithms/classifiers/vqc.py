@@ -1,7 +1,7 @@
 # This code is part of a Qiskit project.
 #
 # (C) Copyright IBM 2021, 2026.
-# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2026.
+# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2027.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -46,10 +46,9 @@ class VQC(NeuralNetworkClassifier):
     `interpret` arguments. E.g., :math:`[[1, 1, 0], [0, 1, 1], [1, 0, 1]]`.
     """
 
-    # pylint: disable=too-many-positional-arguments
     def __init__(
         self,
-        num_qubits: int | None = None,
+        *,
         feature_map: QuantumCircuit | None = None,
         ansatz: QuantumCircuit | None = None,
         loss: str | Loss = "cross_entropy",
@@ -57,7 +56,6 @@ class VQC(NeuralNetworkClassifier):
         warm_start: bool = False,
         initial_point: np.ndarray | None = None,
         callback: Callable[[np.ndarray, float], None] | None = None,
-        *,
         sampler: BaseSamplerV2 | None = None,  # change: BaseSampler is migrated to BaseSamplerV2
         interpret: Callable[[int], int | tuple[int, ...]] | None = None,
         output_shape: int | None = None,
@@ -65,11 +63,6 @@ class VQC(NeuralNetworkClassifier):
     ) -> None:
         """
         Args:
-            num_qubits: The number of qubits for the underlying QNN.
-                If ``None`` is given, the number of qubits is derived from the
-                feature map or ansatz. If neither of those is given, raises an exception.
-                The number of qubits in the feature map and ansatz are adjusted to this
-                number if required and possible (such adjustment is deprecated).
             feature_map: The (parametrized) circuit to be used as a feature map for the underlying
                 QNN. If ``None`` is given, the :meth:`~qiskit.circuit.library.zz_feature_map`
                 is used if the number of qubits is larger than 1. For a single qubit
@@ -102,13 +95,12 @@ class VQC(NeuralNetworkClassifier):
             output_shape: The output shape for the underlying neural network, generally equals to
                 number of classes. Defaults to binary classification, 2.
         Raises:
-            QiskitMachineLearningError: Needs at least one out of ``num_qubits``, ``feature_map`` or
-                ``ansatz`` to be given. Or the number of qubits in the feature map and/or ansatz
-                can't be adjusted to ``num_qubits``.
+            QiskitMachineLearningError: If neither ``feature_map`` nor ``ansatz`` is provided,
+                or their qubit counts disagree.
         """
 
         num_qubits, feature_map, ansatz = derive_num_qubits_feature_map_ansatz(
-            num_qubits, feature_map, ansatz
+            feature_map=feature_map, ansatz=ansatz
         )
 
         if output_shape is None:

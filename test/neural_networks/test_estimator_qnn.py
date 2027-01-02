@@ -1,7 +1,7 @@
 # This code is part of a Qiskit project.
 #
 # (C) Copyright IBM 2022, 2026.
-# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2026.
+# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2027.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -515,7 +515,7 @@ class TestEstimatorQNNV2(QiskitMachineLearningTestCase):
         )
 
         qnn_qc, feature_map_params, ansatz_params = qnn_circuit(
-            num_qubits=num_qubits, feature_map=feature_map, ansatz=ansatz
+            feature_map=feature_map, ansatz=ansatz
         )
         isa_qnn_qc = self.pass_manager.run(qnn_qc)
         estimator_qnn_qc = EstimatorQNN(

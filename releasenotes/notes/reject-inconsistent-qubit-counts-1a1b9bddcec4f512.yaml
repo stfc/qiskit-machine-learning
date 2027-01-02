@@ -1,0 +1,11 @@
+---
+upgrade:
+  - |
+    Removed the deprecated ``num_qubits`` argument from
+    :class:`~qiskit_machine_learning.algorithms.VQC`,
+    :class:`~qiskit_machine_learning.algorithms.VQR`,
+    :func:`~qiskit_machine_learning.circuit.library.qnn_circuit` and
+    :func:`~qiskit_machine_learning.utils.derive_num_qubits_feature_map_ansatz`.
+    These APIs now require keyword arguments. Pass ``feature_map``, ``ansatz``
+    or both. If both are given, they must have the same number of qubits.
+    See the :doc:`0.10 migration guide </migration/03_migration_guide_0.10>`.

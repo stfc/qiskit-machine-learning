@@ -1,7 +1,7 @@
 # This code is part of a Qiskit project.
 #
 # (C) Copyright IBM 2023, 2026.
-# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2026.
+# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2027.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -22,7 +22,9 @@ from qiskit.circuit.library import (
     zz_feature_map,
 )
 from qiskit_machine_learning import QiskitMachineLearningError
+from qiskit_machine_learning.algorithms import VQC, VQR
 from qiskit_machine_learning.circuit.library import qnn_circuit
+from qiskit_machine_learning.utils import derive_num_qubits_feature_map_ansatz
 
 
 class TestQNNCircuitFunction(QiskitMachineLearningTestCase):
@@ -31,7 +33,7 @@ class TestQNNCircuitFunction(QiskitMachineLearningTestCase):
     def test_construction(self):
         """Test construction of ``qnn_circuit``."""
 
-        circuit, fm_params, anz_params = qnn_circuit(num_qubits=2)
+        circuit, fm_params, anz_params = qnn_circuit(feature_map=zz_feature_map(2))
 
         with self.subTest("check resultant circuit built"):
             self.assertEqual(circuit.num_qubits, 2)
@@ -39,23 +41,15 @@ class TestQNNCircuitFunction(QiskitMachineLearningTestCase):
             self.assertEqual(len(anz_params), 8)
 
     def test_construction_fails(self):
-        """Test the faulty construction"""
-
-        # If no argument is passed a QiskitMachineLearningError is raised
-        with self.assertRaises(QiskitMachineLearningError):
-            qnn_circuit(feature_map=zz_feature_map(2), ansatz=real_amplitudes(1))
-
-        # If no argument is passed a QiskitMachineLearningError is raised
+        """At least one circuit is required."""
         with self.assertRaises(QiskitMachineLearningError):
             qnn_circuit()
 
-    def test_num_qubit_construction(self):
-        """Test building the ``qnn_circuit`` with number of qubits."""
+    def test_single_qubit_ansatz(self):
+        """A one-qubit ansatz gets a one-qubit feature map."""
 
-        circuit, fm_params, anz_params = qnn_circuit(1)
+        circuit, fm_params, anz_params = qnn_circuit(ansatz=real_amplitudes(1))
 
-        # If not otherwise specified, the defaults are a ZFeatureMap/ZZFeatureMap and a
-        # RealAmplitudes ansatz.
         with self.subTest("check input configuration after the circuit is build"):
             self.assertEqual(circuit.num_qubits, 1)
             self.assertEqual(type(circuit), QuantumCircuit)
@@ -77,4 +71,12 @@ class TestQNNCircuitFunction(QiskitMachineLearningTestCase):
         """Test the construction of ``qnn_circuit`` for input that does not match fails."""
 
         with self.assertRaises(QiskitMachineLearningError):
-            qnn_circuit(num_qubits=4, feature_map=zz_feature_map(3), ansatz=real_amplitudes(2))
+            qnn_circuit(feature_map=zz_feature_map(3), ansatz=real_amplitudes(2))
+
+    def test_removed_num_qubits_argument(self):
+        """An old positional feature map must never be interpreted as the ansatz."""
+        feature_map = zz_feature_map(2)
+        for factory in (qnn_circuit, VQC, VQR, derive_num_qubits_feature_map_ansatz):
+            with self.subTest(factory=factory.__name__):
+                self.assertRaises(TypeError, factory, num_qubits=2)
+                self.assertRaises(TypeError, factory, None, feature_map)

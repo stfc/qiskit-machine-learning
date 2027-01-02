@@ -1,7 +1,7 @@
 # This code is part of a Qiskit project.
 #
 # (C) Copyright IBM 2022, 2026.
-# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2026.
+# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2027.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -10,10 +10,10 @@
 # Any modifications or derivative works of this code must retain this
 # copyright notice, and modified files need to carry a notice indicating
 # that they have been altered from the originals.
-"""Tests for adjusting number of qubits in a feature map / ansatz."""
+"""Tests for deriving the number of qubits from the supplied circuits."""
 
 from test import QiskitMachineLearningTestCase
-import itertools
+from unittest.mock import patch
 from ddt import ddt, idata, unpack
 from qiskit import QuantumCircuit
 from qiskit.circuit.library import real_amplitudes, z_feature_map
@@ -36,50 +36,26 @@ class TestAdjustNumQubits(QiskitMachineLearningTestCase):
 
     def test_all_none(self):
         """Test when all parameters are ``None``."""
-        self.assertRaises(
-            QiskitMachineLearningError, derive_num_qubits_feature_map_ansatz, None, None, None
-        )
+        self.assertRaises(QiskitMachineLearningError, derive_num_qubits_feature_map_ansatz)
 
     def test_incompatible_feature_map_ansatz(self):
-        """Test when feature map and ansatz are incompatible."""
-        self.assertRaises(
-            QiskitMachineLearningError,
-            derive_num_qubits_feature_map_ansatz,
-            None,
-            self.properties["z1"],
-            self.properties["ra2"],
-        )
-
-    @idata(
-        itertools.chain(
-            itertools.product([1], [None, "z1"], [None, "ra1"]),
-            itertools.product([2], [None, "z2"], [None, "ra2"]),
-        )
-    )
-    @unpack
-    def test_num_qubits_is_set(self, num_qubits, feature_map, ansatz):
-        """Test when the number of qubits is set."""
-        feature_map = self.properties.get(feature_map)
-        ansatz = self.properties.get(ansatz)
-
-        # derived objects
-        num_qubits_der, feature_map_der, ansatz_der = derive_num_qubits_feature_map_ansatz(
-            num_qubits, feature_map, ansatz
-        )
-        self.assertEqual(num_qubits_der, num_qubits)
-
-        self._test_feature_map(feature_map_der, feature_map, num_qubits)
-        self._test_ansatz(ansatz_der, num_qubits)
+        """Reject different widths before composing either circuit onto extra qubits."""
+        with patch.object(QuantumCircuit, "compose") as compose:
+            with self.assertRaises(QiskitMachineLearningError):
+                derive_num_qubits_feature_map_ansatz(
+                    feature_map=self.properties["z1"], ansatz=self.properties["ra2"]
+                )
+            compose.assert_not_called()
 
     @idata([(None, "ra1"), (None, "ra2"), ("z1", None), ("z1", "ra1"), ("z2", None), ("z2", "ra2")])
     @unpack
-    def test_num_qubits_isnot_set(self, feature_map, ansatz):
-        """Test when the number of qubits is not set."""
+    def test_derive_num_qubits(self, feature_map, ansatz):
+        """Derive the width from one or both circuits."""
         ansatz = self.properties.get(ansatz)
         feature_map = self.properties.get(feature_map)
 
         num_qubits_der, feature_map_der, ansatz_der = derive_num_qubits_feature_map_ansatz(
-            None, feature_map, ansatz
+            feature_map=feature_map, ansatz=ansatz
         )
         num_qubits = feature_map.num_qubits if feature_map is not None else ansatz.num_qubits
 

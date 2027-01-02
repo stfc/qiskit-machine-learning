@@ -1,7 +1,7 @@
 # This code is part of a Qiskit project.
 #
 # (C) Copyright IBM 2022, 2026.
-# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2026.
+# (C) Copyright UKRI-STFC (Hartree Centre) 2024, 2027.
 #
 # This code is licensed under the Apache License, Version 2.0. You may
 # obtain a copy of this license in the LICENSE.txt file in the root directory
@@ -395,7 +395,7 @@ class TestSamplerQNN(QiskitMachineLearningTestCase):
             return f"{bin(x)}".count("1") % 2
 
         qnn_qc, feature_map_params, ansatz_params = qnn_circuit(
-            num_qubits=num_qubits, feature_map=feature_map, ansatz=ansatz
+            feature_map=feature_map, ansatz=ansatz
         )
         qc = QuantumCircuit(num_qubits)
         qc.compose(feature_map, inplace=True)
